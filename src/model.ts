@@ -37,6 +37,7 @@ import type {
   RequestOptions,
   ResolvedModelOptions,
   ResponseFilter,
+  TransformRequestContext,
   WatchOptions,
 } from './types.js'
 
@@ -511,7 +512,18 @@ export const createApixModel = <TData>(
           ? mergePayloadWithParams(payload, options.params)
           : undefined
         const requestUrl = appendParamsToUrl(fullUrl, queryParams)
-        const body = createBody(method, payloadWithParams, headers)
+        const request: TransformRequestContext = {
+          url: requestUrl,
+          method,
+          headers,
+          body: createBody(method, payloadWithParams, headers),
+          signal: controller.signal,
+        }
+
+        for (const transformer of apixState.requestTransformers) {
+          await transformer(request)
+          if (controller.signal.aborted) throw new DOMException('Request aborted', 'AbortError')
+        }
 
         if (options.timeout && options.timeout > 0) {
           internals.timeoutId = setTimeout(() => {
@@ -522,8 +534,8 @@ export const createApixModel = <TData>(
 
         const response = await fetch(requestUrl, {
           method,
-          headers,
-          body,
+          headers: request.headers,
+          body: request.body,
           signal: controller.signal,
         })
         let responseBody = await readResponseBody(response)

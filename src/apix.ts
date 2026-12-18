@@ -8,6 +8,7 @@ import type {
   MaybeFactory,
   ModelOptions,
   RequestOptions,
+  TransformRequest,
   TransformResponse,
 } from './types.js'
 
@@ -16,6 +17,7 @@ export const createApix = (options: ApixOptions = {}): ApixInstance => {
     baseUrl: '',
     headers: {},
     activeRequests: 0,
+    requestTransformers: [],
     transformers: [],
     timeout: options.timeout,
   })
@@ -51,6 +53,11 @@ export const createApix = (options: ApixOptions = {}): ApixInstance => {
       }
 
       state.headers = headers
+      return apix
+    },
+
+    transformRequest(transformer: TransformRequest): ApixInstance {
+      state.requestTransformers.push(transformer)
       return apix
     },
 

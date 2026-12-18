@@ -15,6 +15,8 @@ export type {
   RequestOptions,
   ResponseFilter,
   SuccessCallback,
+  TransformRequest,
+  TransformRequestContext,
   TransformResponse,
   TransformResponseContext,
   WatchOptions,

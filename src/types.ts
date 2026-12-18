@@ -43,6 +43,18 @@ export interface WatchOptions {
   omit?: PathList
 }
 
+export interface TransformRequestContext {
+  readonly url: string
+  readonly method: string
+  readonly signal: AbortSignal
+  headers: Headers
+  body: BodyInit | undefined
+}
+
+export type TransformRequest = (
+  ctx: TransformRequestContext,
+) => MaybePromise<void>
+
 export interface TransformResponseContext {
   body: any
   ok: boolean
@@ -182,6 +194,7 @@ export interface ApixInstance {
   setHeaders(headers: HeadersInit): ApixInstance
   setHeader(headers: HeadersInit): ApixInstance
   setHeader(name: string, value: string): ApixInstance
+  transformRequest(transformer: TransformRequest): ApixInstance
   transformResponse(transformer: TransformResponse): ApixInstance
 
   request<TResponse = any>(url: string, options?: RequestOptions<TResponse>): Promise<TResponse>
@@ -208,6 +221,7 @@ export interface InternalApixState {
   baseUrl: string
   headers: HeadersInit
   activeRequests: number
+  requestTransformers: TransformRequest[]
   transformers: TransformResponse[]
   timeout?: number
 }

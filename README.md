@@ -238,6 +238,29 @@ apix.setHeader({
 })
 ```
 
+### `apix.transformRequest(transformer)`
+
+Registers a hook for every request on this instance, including model and collection
+requests. Hooks run in registration order after `before`, query construction and
+body serialization. Each hook finishes before the next one starts.
+
+```ts
+apix.transformRequest(async ({ method, url, headers, body }) => {
+  if (typeof body === 'string') {
+    headers.set('X-Signature', await sign(method, url, body))
+  }
+})
+```
+
+The context exposes read-only `url`, `method` and `signal`. Mutate the per-request
+`headers` or assign a new fetch-compatible `ctx.body` directly. Return values are
+ignored. Register signing last so it sees all earlier changes.
+
+JSON is already a string. GET and HEAD have an undefined body. FormData stays
+a FormData object because the browser encodes the multipart bytes during fetch.
+Throwing or rejecting stops the request and uses the normal error handling.
+The HTTP timeout starts after the hooks finish.
+
 ### `apix.transformResponse(transformer)`
 
 Adds a global response transformer. It runs for successful and failed HTTP responses.
